@@ -31,9 +31,11 @@
     if (e.defaultPrevented || (form.dataset && form.dataset.confirm && !form.dataset.confirmed)) return;
     var btn = form.querySelector('button[type=submit][data-loading]');
     if (btn && form.checkValidity()) {
-      btn.disabled = true;
-      btn.dataset.label = btn.innerHTML;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + (btn.dataset.loading || 'Please wait...');
+      // Disable AFTER the browser has collected the form data: a disabled submit button's name/value is not sent.
+      setTimeout(function () {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + (btn.dataset.loading || 'Please wait...');
+      }, 0);
     }
   });
 
