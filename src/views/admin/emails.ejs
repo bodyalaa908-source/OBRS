@@ -1,0 +1,8 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">E-mail outbox</h1>
+<%- include('nav', { active: '/admin/emails' }) %>
+<p class="small text-muted">No SMTP server is configured in the academic build; every notification is recorded here instead (see SRS 3.3).</p>
+<% if (!emails.length) { %><div class="empty-state panel"><i class="bi bi-envelope"></i><p class="mt-2 mb-0">No e-mails yet.</p></div><% } else { %>
+<div class="panel p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Time</th><th>To</th><th>Subject</th><th>Message</th></tr></thead><tbody>
+  <% emails.forEach(function (m) { %><tr><td class="text-nowrap"><%= fmtDate(m.created_at) %></td><td><%= m.recipient %></td><td><%= m.subject %></td><td class="small"><%= m.body %></td></tr><% }) %></tbody></table></div></div><% } %>
+<%- include('../partials/footer') %>

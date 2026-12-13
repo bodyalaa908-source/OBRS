@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3"><i class="bi bi-speedometer2 me-2"></i>Administrator dashboard</h1>
+<%- include('nav', { active: '/admin' }) %>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><a class="text-decoration-none" href="/admin/listings/pending"><div class="stat"><div class="num"><%= listings.pending || 0 %></div><div class="lbl">Pending listings</div></div></a></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num"><%= listings.active || 0 %></div><div class="lbl">Active listings</div></div></div>
+  <div class="col-6 col-lg-3"><a class="text-decoration-none" href="/admin/users"><div class="stat"><div class="num"><%= (users.active || 0) + (users.suspended || 0) + (users.pending || 0) %></div><div class="lbl">Users (<%= users.suspended || 0 %> suspended)</div></div></a></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num"><%= egp(revenue) %></div><div class="lbl">Completed order value</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel"><h2 class="h6">Recent orders</h2>
+    <% if (!recentOrders.length) { %><p class="small text-muted mb-0">No orders yet.</p><% } else { %>
+    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>#</th><th>Buyer</th><th>Seller</th><th>Status</th><th class="text-end">Total</th></tr></thead><tbody>
+      <% recentOrders.forEach(function (o) { %><tr><td><%= o.id %></td><td><%= o.buyer_name %></td><td><%= o.seller_name %></td><td><%- badge(o.status) %></td><td class="text-end"><%= egp(o.total) %></td></tr><% }) %></tbody></table></div><% } %>
+    <hr><div class="d-flex flex-wrap gap-3 small text-muted">Orders by status:
+      <% ['placed','confirmed','shipped','completed','cancelled'].forEach(function (s) { %><span><%- badge(s) %> <%= orders[s] || 0 %></span><% }) %></div>
+  </div></div>
+  <div class="col-lg-5"><div class="panel mb-3"><h2 class="h6">Recent activity</h2>
+    <% if (!activity.length) { %><p class="small text-muted mb-0">No activity recorded.</p><% } else { %><ul class="list-unstyled small mb-0"><% activity.forEach(function (a) { %><li class="py-1 border-bottom"><span class="text-muted"><%= fmtDate(a.created_at) %></span><br><%= a.details %></li><% }) %></ul><% } %></div>
+    <div class="panel"><h2 class="h6">48-hour rule</h2><p class="small text-muted">Unconfirmed orders are cancelled automatically every 15 minutes. You can run the check now.</p>
+      <form method="post" action="/admin/run-overdue-check" data-confirm="Cancel all orders that sellers did not confirm within 48 hours?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-outline-primary btn-sm" type="submit">Run overdue-order check</button></form></div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

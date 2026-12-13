@@ -1,0 +1,7 @@
+<% if (listing.photo_path) { %>
+  <img src="<%= listing.photo_path %>" alt="Cover of <%= listing.title %>" class="book-photo" loading="lazy">
+<% } else { %>
+  <div class="book-cover" style="--h: <%= hue(listing.id) %>" role="img" aria-label="Generated cover for <%= listing.title %>">
+    <i class="bi bi-book"></i><span><%= listing.title.length > 48 ? listing.title.slice(0, 46) + '…' : listing.title %></span>
+  </div>
+<% } %>

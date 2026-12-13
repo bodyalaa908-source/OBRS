@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<h1 class="h3 mb-3"><%= t('Help') %></h1>
+<div class="accordion mb-4" id="faq">
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">How to sell your book</button></h2>
+    <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faq"><div class="accordion-body"><ol class="mb-0"><li>Register and open the verification link sent to your e-mail.</li><li>Choose <strong>Sell a Book</strong> and complete the form: title, author, category, condition, price (EGP), quantity and an optional photo.</li><li>Your listing stays <em>Pending</em> until an administrator approves it. You see the reason if it is rejected.</li><li>When an order arrives, confirm it within 48 hours, ship it with a courier and enter the courier name and tracking number.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">How to buy a book</button></h2>
+    <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Search or browse, add books to the cart, and check out with online payment or cash on delivery. If your cart contains books from several sellers, one order per seller is created. You can cancel an order until it is shipped. After the courier delivers it, confirm delivery to complete the order.</div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">Condition grades</button></h2>
+    <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body"><strong>New</strong> unused &middot; <strong>Like New</strong> no visible wear &middot; <strong>Good</strong> minor wear &middot; <strong>Acceptable</strong> visible wear but complete.</div></div></div>
+  <div class="accordion-item" id="terms"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">Terms of use and privacy</button></h2>
+    <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">OBRS stores only the personal data needed to run your account and orders. Passwords are stored as salted bcrypt hashes. Card numbers are never stored; online payments are handled by the payment gateway. Sellers must describe their books honestly. (Academic project text.)</div></div></div>
+</div>
+<%- include('partials/footer') %>

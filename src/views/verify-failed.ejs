@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<div class="auth-card panel text-center">
+  <i class="bi bi-exclamation-triangle display-4 text-warning"></i>
+  <h1 class="h4 mt-2"><%= expired ? 'Link expired' : 'Invalid link' %></h1>
+  <p><%= message %></p>
+  <a class="btn btn-primary" href="/resend-verification">Send a new link</a>
+</div>
+<%- include('partials/footer') %>

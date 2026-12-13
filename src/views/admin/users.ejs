@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">User management</h1>
+<%- include('nav', { active: '/admin/users' }) %>
+<form class="row g-2 mb-3" method="get" action="/admin/users">
+  <div class="col-sm-6 col-md-5"><input class="form-control" name="q" value="<%= q %>" placeholder="Name, e-mail or mobile" aria-label="Search users"></div>
+  <div class="col-sm-4 col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option><% ['active','pending','suspended'].forEach(function (s) { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+  <div class="col-auto"><button class="btn btn-primary" type="submit">Search</button></div>
+</form>
+<% if (!users.length) { %><div class="empty-state panel"><i class="bi bi-people"></i><p class="mt-2 mb-0">No users match.</p></div><% } else { %>
+<div class="panel p-0"><div class="table-responsive"><table class="table table-hover mb-0" id="usersTable"><thead><tr><th>#</th><th>Name</th><th>E-mail</th><th>Mobile</th><th>Role</th><th>Status</th><th class="text-end">Action</th></tr></thead><tbody>
+  <% users.forEach(function (u) { %><tr><td><%= u.id %></td><td><%= u.full_name %></td><td><%= u.email %></td><td><%= u.mobile %></td><td><%= u.role %></td><td><%- badge(u.status) %></td>
+    <td class="text-end">
+      <% if (u.role !== 'admin' && u.status === 'active') { %><form method="post" action="/admin/users/<%= u.id %>/suspend" class="d-inline" data-confirm="Suspend <%= u.full_name %>? They will not be able to log in."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-danger" type="submit">Suspend</button></form><% } %>
+      <% if (u.status === 'suspended') { %><form method="post" action="/admin/users/<%= u.id %>/reactivate" class="d-inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-success" type="submit">Reactivate</button></form><% } %>
+    </td></tr><% }) %>
+</tbody></table></div></div><% } %>
+<%- include('../partials/footer') %>

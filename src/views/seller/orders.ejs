@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"><h1 class="h3 mb-0"><i class="bi bi-inbox me-2"></i>Incoming orders</h1>
+  <div class="btn-group btn-group-sm" role="group" aria-label="Filter by status">
+    <a class="btn btn-outline-primary <%= !status ? 'active' : '' %>" href="/seller/orders">All</a>
+    <% ['placed','confirmed','shipped','completed','cancelled'].forEach(function (s) { %><a class="btn btn-outline-primary <%= status === s ? 'active' : '' %>" href="/seller/orders?status=<%= s %>"><%= s.charAt(0).toUpperCase() + s.slice(1) %></a><% }) %>
+  </div></div>
+<% if (!orders.length) { %><div class="empty-state panel"><i class="bi bi-inbox"></i><p class="mt-2 mb-0">No orders in this view.</p></div><% } %>
+<% orders.forEach(function (o) { %>
+  <div class="panel mb-3" id="order-<%= o.id %>">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div><strong>Order #<%= o.id %></strong> <%- badge(o.status) %> <span class="text-muted small ms-2"><%= fmtDate(o.placed_at) %></span></div>
+      <div><%= o.payment_method === 'cod' ? 'Cash on delivery' : 'Paid online' %> &middot; <strong><%= egp(o.total) %></strong></div>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-6"><ul class="list-unstyled small mb-0"><% o.items.forEach(function (it) { %><li><%= it.quantity %> &times; <%= it.title %> <span class="text-muted">(<%= egp(it.unit_price) %>)</span></li><% }) %></ul></div>
+      <div class="col-md-6 small"><i class="bi bi-geo-alt"></i> <%= o.recipient %>, <%= o.street %>, <%= o.city %>, <%= o.governorate %> &middot; <%= o.delivery_phone %><br>Buyer: <%= o.buyer_name %></div>
+    </div>
+    <% if (o.status === 'placed') { %>
+      <div class="alert alert-warning small mt-3 mb-2">Confirm before <strong><%= fmtDate(o.confirm_deadline) %></strong> or the order is cancelled automatically.</div>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="post" action="/seller/orders/<%= o.id %>/confirm"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check2 me-1"></i>Confirm order</button></form>
+        <form method="post" action="/seller/orders/<%= o.id %>/reject" class="d-flex gap-2" data-confirm="Reject this order? The stock will be restored and the buyer notified.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input class="form-control form-control-sm" name="reason" placeholder="Reason (optional)" aria-label="Rejection reason" maxlength="200"><button class="btn btn-outline-danger btn-sm" type="submit">Reject</button></form>
+      </div>
+    <% } else if (o.status === 'confirmed') { %>
+      <form method="post" action="/seller/orders/<%= o.id %>/ship" class="row g-2 mt-2 needs-validation" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="col-sm-4"><label class="form-label small mb-0" for="courier<%= o.id %>">Courier name *</label><input class="form-control form-control-sm" id="courier<%= o.id %>" name="courier" required maxlength="60" placeholder="e.g. Aramex"><div class="invalid-feedback">Courier is required.</div></div>
+        <div class="col-sm-4"><label class="form-label small mb-0" for="track<%= o.id %>">Tracking number *</label><input class="form-control form-control-sm" id="track<%= o.id %>" name="tracking" required pattern="[A-Za-z0-9\-]{4,40}" placeholder="e.g. AX123456"><div class="invalid-feedback">4 to 40 letters, digits or hyphens.</div></div>
+        <div class="col-sm-4 d-flex align-items-end"><button class="btn btn-primary btn-sm w-100" type="submit"><i class="bi bi-truck me-1"></i>Mark as shipped</button></div>
+      </form>
+    <% } else if (o.status === 'shipped') { %>
+      <p class="small mt-3 mb-0"><i class="bi bi-truck"></i> Shipped via <strong><%= o.courier_name %></strong>, tracking <strong><%= o.tracking_number %></strong>. Waiting for the buyer to confirm delivery.</p>
+    <% } else if (o.status === 'cancelled') { %><p class="small text-danger mt-3 mb-0">Cancelled: <%= o.cancel_reason %></p><% } %>
+  </div>
+<% }) %>
+<%- include('../partials/footer') %>

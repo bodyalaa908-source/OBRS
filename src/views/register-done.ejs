@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<div class="auth-card panel text-center">
+  <i class="bi bi-envelope-check display-4 text-success"></i>
+  <h1 class="h4 mt-2">Check your e-mail</h1>
+  <p>We sent a verification link to <strong><%= email %></strong>. Your account becomes active after you open it.</p>
+  <% if (verifyUrl) { %>
+    <div class="alert alert-info text-start small"><strong>Demo mode:</strong> no mail server is configured, so the link is shown here.<br><a href="<%= verifyUrl %>" id="devVerifyLink"><%= verifyUrl %></a></div>
+  <% } %>
+  <a href="/login" class="btn btn-outline-primary">Go to log in</a>
+</div>
+<%- include('partials/footer') %>

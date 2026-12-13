@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<section class="hero mb-4">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <span class="badge bg-warning text-dark mb-3">Egypt's student book marketplace</span>
+      <h1 class="display-6"><%= t('Used books at student-friendly prices') %></h1>
+      <p class="lead mb-4"><%= t('Buy, sell and track second-hand books safely.') %></p>
+      <form action="/books" method="get" class="d-flex gap-2" role="search">
+        <input class="form-control form-control-lg" name="q" type="search" maxlength="100" placeholder="<%= t('Search by title, author, ISBN or publisher') %>" aria-label="Search books">
+        <button class="btn btn-accent btn-lg px-4" type="submit"><%= t('Search') %></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3 mb-4">
+  <div class="col-md-4"><div class="feature-tile"><i class="bi bi-patch-check"></i><h2 class="h6 mt-2">Approved listings</h2><p class="small text-muted mb-0">Every listing is reviewed by an administrator before buyers can see it.</p></div></div>
+  <div class="col-md-4"><div class="feature-tile"><i class="bi bi-wallet2"></i><h2 class="h6 mt-2">Pay online or on delivery</h2><p class="small text-muted mb-0">Secure gateway payment or cash on delivery. Card data never touches our servers.</p></div></div>
+  <div class="col-md-4"><div class="feature-tile"><i class="bi bi-truck"></i><h2 class="h6 mt-2">Track every order</h2><p class="small text-muted mb-0">Sellers add the courier and tracking number; you confirm delivery.</p></div></div>
+</section>
+
+<section class="mb-4">
+  <h2 class="h5 mb-3"><%= t('Categories') %></h2>
+  <% categories.forEach(function (c) { %><a class="cat-chip" href="/books?category=<%= c.id %>"><%= c.name %></a><% }) %>
+</section>
+
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0"><%= t('Latest listings') %></h2><a href="/books" class="small"><%= t('Browse Books') %> &rarr;</a>
+  </div>
+  <% if (latest.length) { %>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+      <% latest.forEach(function (listing) { %><%- include('partials/book-card', { listing }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state"><i class="bi bi-journal-x"></i><p class="mt-2 mb-0">No books have been published yet. Be the first to <a href="/seller/listings/new">sell a book</a>.</p></div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

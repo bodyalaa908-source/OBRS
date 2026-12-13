@@ -1,0 +1,37 @@
+</main>
+<footer class="app-footer mt-5">
+  <div class="container py-4">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="fw-bold mb-1"><i class="bi bi-book-half me-2"></i><%= t('Online Book Reselling System') %></div>
+        <div class="small text-white-50">CSC3201 Software Engineering &middot; Faculty of Computers and Information Systems<br><%= t('Egyptian Chinese University') %></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fw-semibold mb-1"><%= t('Quick links') %></div>
+        <ul class="list-unstyled small mb-0">
+          <li><a href="/books"><%= t('Browse Books') %></a></li>
+          <li><a href="/seller/listings/new"><%= t('Sell a Book') %></a></li>
+          <li><a href="/help"><%= t('Help') %></a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="fw-semibold mb-1">Safe trading</div>
+        <p class="small text-white-50 mb-0">Listings are approved by an administrator. Card details are never stored by OBRS.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="confirmTitle">Please confirm</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body" id="confirmBody">Are you sure?</div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No, go back</button><button type="button" class="btn btn-danger" id="confirmYes">Yes, continue</button></div>
+    </div>
+  </div>
+</div>
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

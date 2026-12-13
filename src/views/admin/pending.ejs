@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Pending listing approvals</h1>
+<%- include('nav', { active: '/admin/listings/pending' }) %>
+<% if (!listings.length) { %><div class="empty-state panel"><i class="bi bi-check2-circle"></i><p class="mt-2 mb-0">No listings are waiting for approval.</p></div><% } %>
+<% listings.forEach(function (l) { %>
+  <div class="panel mb-3" id="listing-<%= l.id %>"><div class="row g-3">
+    <div class="col-sm-3 col-md-2"><div class="detail-cover"><%- include('../partials/cover', { listing: l }) %></div></div>
+    <div class="col-sm-9 col-md-10">
+      <div class="d-flex flex-wrap justify-content-between"><h2 class="h5 mb-1"><a class="text-decoration-none" href="/books/<%= l.id %>"><%= l.title %></a></h2><div class="price"><%= egp(l.price) %> &times; <%= l.quantity %></div></div>
+      <div class="small text-muted mb-2"><%= l.author %> &middot; <%= l.category_name %> &middot; <%= l.condition_grade %> &middot; <%= l.language %> &middot; seller <strong><%= l.seller_name %></strong> &middot; <%= fmtDate(l.created_at) %></div>
+      <% if (l.description) { %><p class="small"><%= l.description.length > 220 ? l.description.slice(0, 220) + '…' : l.description %></p><% } %>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="post" action="/admin/listings/<%= l.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check2 me-1"></i>Approve</button></form>
+        <form method="post" action="/admin/listings/<%= l.id %>/reject" class="d-flex gap-2 flex-grow-1" style="max-width:480px" data-confirm="Reject this listing? The seller will see your reason.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input class="form-control form-control-sm" name="reason" required minlength="5" maxlength="255" placeholder="Reason for rejection (required)" aria-label="Rejection reason"><button class="btn btn-outline-danger btn-sm" type="submit">Reject</button></form>
+      </div></div></div></div>
+<% }) %>
+<%- include('../partials/footer') %>

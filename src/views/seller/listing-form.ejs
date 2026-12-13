@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<% var v = values || {}; var isEdit = mode === 'edit'; %>
+<h1 class="h3 mb-3"><%= isEdit ? 'Edit listing' : 'Create listing' %></h1>
+<% if (typeof locked !== 'undefined' && locked) { %><div class="alert alert-warning">This listing belongs to an open order and cannot be edited until the order is processed.</div><% } %>
+<% if (Object.keys(errors).length) { %><div class="alert alert-danger">Please correct the highlighted fields.</div><% } %>
+<div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i><%= isEdit ? 'After editing, the listing returns to Pending until an administrator approves it again.' : 'New listings stay Pending until an administrator approves them.' %></div>
+<form method="post" enctype="multipart/form-data" class="panel needs-validation" novalidate
+      action="<%= isEdit ? '/seller/listings/' + listing.id : '/seller/listings' %>?_csrf=<%= csrfToken %>">
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label" for="title">Title *</label><input class="form-control <%= errors.title ? 'is-invalid' : '' %>" id="title" name="title" value="<%= v.title || '' %>" required maxlength="200"><div class="invalid-feedback"><%= errors.title || 'Title is required.' %></div></div>
+    <div class="col-md-4"><label class="form-label" for="isbn">ISBN (optional)</label><input class="form-control <%= errors.isbn ? 'is-invalid' : '' %>" id="isbn" name="isbn" value="<%= v.isbn || '' %>" pattern="[0-9Xx\-]{10,17}" maxlength="17"><div class="invalid-feedback"><%= errors.isbn || '10 to 17 digits or hyphens.' %></div></div>
+    <div class="col-md-6"><label class="form-label" for="author">Author *</label><input class="form-control <%= errors.author ? 'is-invalid' : '' %>" id="author" name="author" value="<%= v.author || '' %>" required maxlength="150"><div class="invalid-feedback"><%= errors.author || 'Author is required.' %></div></div>
+    <div class="col-md-6"><label class="form-label" for="publisher">Publisher</label><input class="form-control" id="publisher" name="publisher" value="<%= v.publisher || '' %>" maxlength="150"></div>
+    <div class="col-md-4"><label class="form-label" for="edition">Edition</label><input class="form-control" id="edition" name="edition" value="<%= v.edition || '' %>" maxlength="40"></div>
+    <div class="col-md-4"><label class="form-label" for="categoryId">Category *</label>
+      <select class="form-select <%= errors.categoryId ? 'is-invalid' : '' %>" id="categoryId" name="categoryId" required><option value="">Choose...</option>
+        <% categories.forEach(function (c) { %><option value="<%= c.id %>" <%= String(v.categoryId) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %></select>
+      <div class="invalid-feedback"><%= errors.categoryId || 'Choose a category.' %></div></div>
+    <div class="col-md-4"><label class="form-label" for="language">Language *</label>
+      <select class="form-select <%= errors.language ? 'is-invalid' : '' %>" id="language" name="language" required><option value="">Choose...</option>
+        <% languages.forEach(function (l) { %><option <%= v.language === l ? 'selected' : '' %>><%= l %></option><% }) %></select>
+      <div class="invalid-feedback"><%= errors.language || 'Choose a language.' %></div></div>
+    <div class="col-md-4"><label class="form-label" for="condition">Condition *</label>
+      <select class="form-select <%= errors.condition ? 'is-invalid' : '' %>" id="condition" name="condition" required><option value="">Choose...</option>
+        <% conditions.forEach(function (c) { %><option <%= v.condition === c ? 'selected' : '' %>><%= c %></option><% }) %></select>
+      <div class="form-text">New &middot; Like New &middot; Good &middot; Acceptable</div><div class="invalid-feedback"><%= errors.condition || 'Choose the condition.' %></div></div>
+    <div class="col-md-4"><label class="form-label" for="price">Price (EGP) *</label><input class="form-control <%= errors.price ? 'is-invalid' : '' %>" id="price" name="price" type="number" step="0.01" min="0.01" max="100000" value="<%= v.price || '' %>" required><div class="invalid-feedback"><%= errors.price || 'Price must be greater than zero.' %></div></div>
+    <div class="col-md-4"><label class="form-label" for="quantity">Quantity *</label><input class="form-control <%= errors.quantity ? 'is-invalid' : '' %>" id="quantity" name="quantity" type="number" step="1" min="1" max="999" value="<%= v.quantity || '' %>" required><div class="invalid-feedback"><%= errors.quantity || 'At least 1 copy.' %></div></div>
+    <div class="col-12"><label class="form-label" for="description">Description</label><textarea class="form-control <%= errors.description ? 'is-invalid' : '' %>" id="description" name="description" rows="4" maxlength="2000"><%= v.description || '' %></textarea><div class="invalid-feedback"><%= errors.description %></div></div>
+    <div class="col-12"><label class="form-label" for="photo">Photo (JPG, PNG or WEBP, max 2 MB)</label><input class="form-control <%= errors.photo ? 'is-invalid' : '' %>" type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"><div class="invalid-feedback"><%= errors.photo %></div>
+      <img id="photoPreview" class="mt-2 d-none rounded" style="max-height:140px" alt="Photo preview">
+      <% if (isEdit && listing.photo_path) { %><div class="small text-muted mt-1">Current photo kept unless you choose a new one.</div><% } %></div>
+  </div>
+  <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit" data-loading="Saving..." <%= (typeof locked !== 'undefined' && locked) ? 'disabled' : '' %>><%= isEdit ? 'Save changes' : 'Submit for approval' %></button><a class="btn btn-outline-secondary" href="/seller/listings">Cancel</a></div>
+</form>
+<%- include('../partials/footer') %>

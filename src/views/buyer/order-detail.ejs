@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<%
+  var steps = ['placed', 'confirmed', 'shipped', 'completed'];
+  var idx = steps.indexOf(order.status);
+%>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/orders"><%= t('My Orders') %></a></li><li class="breadcrumb-item active">Order #<%= order.id %></li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel mb-3">
+      <div class="d-flex justify-content-between align-items-center"><h1 class="h4 mb-0">Order #<%= order.id %></h1><%- badge(order.status) %></div>
+      <% if (order.status === 'cancelled') { %>
+        <div class="alert alert-danger mt-3 mb-0"><strong>Cancelled</strong> by <%= order.cancelled_by %> on <%= fmtDate(order.cancelled_at) %>. Reason: <%= order.cancel_reason %>.<% if (order.payment_status === 'refunded') { %> Your online payment was refunded.<% } %></div>
+      <% } else { %>
+        <ol class="timeline" aria-label="Order progress">
+          <% steps.forEach(function (s, i) { %><li class="<%= i <= idx ? 'done' : '' %>"><%= s === 'completed' ? 'Delivered' : s.charAt(0).toUpperCase() + s.slice(1) %></li><% }) %>
+        </ol>
+        <% if (order.status === 'placed' && order.confirm_deadline) { %><p class="small text-muted mb-0">The seller must confirm before <%= fmtDate(order.confirm_deadline) %>, otherwise the order is cancelled automatically.</p><% } %>
+      <% } %>
+    </div>
+    <div class="panel mb-3">
+      <h2 class="h6">Items</h2>
+      <table class="table table-sm mb-0"><tbody>
+        <% order.items.forEach(function (it) { %><tr><td><a href="/books/<%= it.listing_id %>"><%= it.title %></a></td><td><%= it.quantity %> &times; <%= egp(it.unit_price) %></td><td class="text-end"><%= egp(it.quantity * it.unit_price) %></td></tr><% }) %>
+        <tr><td colspan="2" class="text-end text-muted">Delivery fee</td><td class="text-end"><%= egp(order.delivery_fee) %></td></tr>
+        <tr class="fw-bold"><td colspan="2" class="text-end"><%= t('Total') %></td><td class="text-end"><%= egp(order.total) %></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel mb-3">
+      <h2 class="h6"><i class="bi bi-truck me-1"></i>Shipping and tracking</h2>
+      <% if (order.tracking_number) { %>
+        <div class="small">Courier: <strong><%= order.courier_name %></strong></div><div class="small mb-1">Tracking number: <strong id="trackingNumber"><%= order.tracking_number %></strong></div>
+        <div class="small text-muted">Shipped <%= fmtDate(order.shipped_at) %></div>
+      <% } else { %><p class="small text-muted mb-0">Tracking details appear here when the seller ships your order.</p><% } %>
+      <hr><div class="small"><strong>Deliver to</strong><br><%= order.recipient %><br><%= order.street %>, <%= order.city %>, <%= order.governorate %><br><%= order.delivery_phone %></div>
+      <hr><div class="small">Seller: <%= order.seller_name %><br>Payment: <%= order.payment_method === 'cod' ? 'Cash on delivery' : 'Online' %> <%- badge(order.payment_status) %></div>
+    </div>
+    <% if (['placed', 'confirmed'].includes(order.status)) { %>
+      <form action="/orders/<%= order.id %>/cancel" method="post" data-confirm="Cancel this order? The books are returned to the seller's stock<%= order.payment_status === 'paid' ? ' and your online payment is refunded' : '' %>." class="panel mb-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><label class="form-label small" for="reason">Reason (optional)</label>
+        <input class="form-control mb-2" id="reason" name="reason" maxlength="200"><button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-x-circle me-1"></i>Cancel order</button>
+      </form>
+    <% } %>
+    <% if (order.status === 'shipped') { %>
+      <form action="/orders/<%= order.id %>/confirm-delivery" method="post" data-confirm="Confirm that you received all the books in this order?" class="panel">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-success w-100" type="submit"><i class="bi bi-box-seam me-1"></i>I received my order</button>
+      </form>
+    <% } %>
+    <% if (order.status === 'completed') { %><div class="alert alert-success small">Completed on <%= fmtDate(order.delivered_at) %>.</div><% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

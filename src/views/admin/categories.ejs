@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Category management</h1>
+<%- include('nav', { active: '/admin/categories' }) %>
+<form method="post" action="/admin/categories" class="row g-2 mb-3 needs-validation" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="col-sm-6 col-md-4"><input class="form-control" name="name" required minlength="2" maxlength="80" placeholder="New category name" aria-label="New category name"><div class="invalid-feedback">2 to 80 characters.</div></div>
+  <div class="col-auto"><button class="btn btn-accent" type="submit"><i class="bi bi-plus-lg me-1"></i>Add category</button></div>
+</form>
+<div class="panel p-0"><div class="table-responsive"><table class="table mb-0" id="categoriesTable"><thead><tr><th>#</th><th>Name</th><th>Active listings</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+  <% categories.forEach(function (c) { %><tr><td><%= c.id %></td>
+    <td><form method="post" action="/admin/categories/<%= c.id %>/rename" class="d-flex gap-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input class="form-control form-control-sm" name="name" value="<%= c.name %>" required minlength="2" maxlength="80" aria-label="Category name"><button class="btn btn-sm btn-outline-primary" type="submit">Rename</button></form></td>
+    <td><%= c.active_listings %></td><td><% if (c.is_active) { %><%- badge('active') %><% } else { %><span class="badge status-removed">disabled</span><% } %></td>
+    <td class="text-end"><form method="post" action="/admin/categories/<%= c.id %>/toggle" class="d-inline" <% if (c.is_active) { %>data-confirm="Disable this category? Its listings will be hidden from browsing."<% } %>><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="active" value="<%= c.is_active ? 0 : 1 %>"><button class="btn btn-sm <%= c.is_active ? 'btn-outline-danger' : 'btn-outline-success' %>" type="submit"><%= c.is_active ? 'Disable' : 'Enable' %></button></form></td></tr><% }) %>
+</tbody></table></div></div>
+<%- include('../partials/footer') %>

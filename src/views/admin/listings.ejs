@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Listing moderation</h1>
+<%- include('nav', { active: '/admin/listings' }) %>
+<form class="row g-2 mb-3" method="get" action="/admin/listings">
+  <div class="col-sm-6 col-md-5"><input class="form-control" name="q" value="<%= q %>" placeholder="Title, author or seller" aria-label="Search listings"></div>
+  <div class="col-sm-4 col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option><% ['pending','active','rejected','unpublished','sold_out','removed'].forEach(function (s) { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s.replace('_',' ') %></option><% }) %></select></div>
+  <div class="col-auto"><button class="btn btn-primary" type="submit">Filter</button></div>
+</form>
+<% if (!listings.length) { %><div class="empty-state panel"><i class="bi bi-journal-x"></i><p class="mt-2 mb-0">No listings match.</p></div><% } else { %>
+<div class="panel p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>#</th><th>Book</th><th>Seller</th><th>Price</th><th>Stock</th><th>Status</th><th class="text-end">Action</th></tr></thead><tbody>
+  <% listings.forEach(function (l) { %><tr><td><%= l.id %></td><td><a href="/books/<%= l.id %>" class="text-decoration-none"><%= l.title %></a><div class="small text-muted"><%= l.author %></div></td><td><%= l.seller_name %></td><td class="text-nowrap"><%= egp(l.price) %></td><td><%= l.quantity %></td><td><%- badge(l.status) %></td>
+    <td class="text-end"><% if (l.status !== 'removed') { %><form method="post" action="/admin/listings/<%= l.id %>/remove" class="d-inline" data-confirm="Remove this listing from the marketplace?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-danger" type="submit">Remove</button></form><% } %></td></tr><% }) %>
+</tbody></table></div></div><% } %>
+<%- include('../partials/footer') %>

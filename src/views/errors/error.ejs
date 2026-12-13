@@ -1,0 +1,8 @@
+<%- include('../partials/header') %>
+<div class="empty-state panel my-4">
+  <i class="bi <%= status === 403 ? 'bi-shield-lock' : status === 404 ? 'bi-compass' : 'bi-exclamation-octagon' %>"></i>
+  <h1 class="h3 mt-3"><%= status %> &middot; <%= title %></h1>
+  <p><%= message %></p>
+  <a class="btn btn-primary" href="/"><%= t('Home') %></a>
+</div>
+<%- include('../partials/footer') %>

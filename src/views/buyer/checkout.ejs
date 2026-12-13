@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Checkout</h1>
+<% if (Object.keys(errors).length) { %><div class="alert alert-danger">Please correct the highlighted fields.</div><% } %>
+<form method="post" action="/checkout" class="needs-validation" novalidate>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel mb-3">
+      <h2 class="h6 mb-3"><i class="bi bi-geo-alt me-1"></i>Delivery address</h2>
+      <label class="form-label small" for="addressId">Choose an address</label>
+      <select class="form-select mb-3" id="addressId" name="addressId">
+        <% addresses.forEach(function (a, i) { %><option value="<%= a.id %>" <%= i === 0 && !values.addressId ? 'selected' : '' %>><%= a.recipient %> - <%= a.street %>, <%= a.city %></option><% }) %>
+        <option value="new" <%= (!addresses.length || values.addressId === 'new') ? 'selected' : '' %>>+ Add a new address</option>
+      </select>
+      <div id="newAddress">
+        <div class="row g-2">
+          <div class="col-sm-6"><label class="form-label small" for="recipient">Recipient name</label><input class="form-control <%= errors.recipient ? 'is-invalid' : '' %>" id="recipient" name="recipient" value="<%= values.recipient || '' %>" minlength="3" maxlength="100"><div class="invalid-feedback"><%= errors.recipient || 'Required.' %></div></div>
+          <div class="col-sm-6"><label class="form-label small" for="phone">Mobile number</label><input class="form-control <%= errors.phone ? 'is-invalid' : '' %>" id="phone" name="phone" value="<%= values.phone || '' %>" pattern="(\+20|0)?1[0125][0-9]{8}"><div class="invalid-feedback"><%= errors.phone || 'Enter a valid Egyptian mobile number.' %></div></div>
+          <div class="col-12"><label class="form-label small" for="street">Street address</label><input class="form-control <%= errors.street ? 'is-invalid' : '' %>" id="street" name="street" value="<%= values.street || '' %>" minlength="5" maxlength="200"><div class="invalid-feedback"><%= errors.street || 'Required.' %></div></div>
+          <div class="col-sm-6"><label class="form-label small" for="city">City</label><input class="form-control <%= errors.city ? 'is-invalid' : '' %>" id="city" name="city" value="<%= values.city || '' %>" maxlength="80"><div class="invalid-feedback"><%= errors.city || 'Required.' %></div></div>
+          <div class="col-sm-6"><label class="form-label small" for="governorate">Governorate</label><input class="form-control <%= errors.governorate ? 'is-invalid' : '' %>" id="governorate" name="governorate" value="<%= values.governorate || '' %>" maxlength="80"><div class="invalid-feedback"><%= errors.governorate || 'Required.' %></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 class="h6 mb-3"><i class="bi bi-credit-card me-1"></i>Payment method</h2>
+      <div class="form-check mb-2"><input class="form-check-input <%= errors.paymentMethod ? 'is-invalid' : '' %>" type="radio" name="paymentMethod" id="payCard" value="card" required <%= values.paymentMethod === 'card' ? 'checked' : '' %>><label class="form-check-label" for="payCard"><strong>Pay online</strong> <span class="text-muted small">- you are redirected to the (sandbox) payment gateway; OBRS never sees your card</span></label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="paymentMethod" id="payCod" value="cod" <%= values.paymentMethod === 'cod' ? 'checked' : '' %>><label class="form-check-label" for="payCod"><strong>Cash on delivery</strong> <span class="text-muted small">- pay the courier when you receive the books</span></label>
+        <div class="invalid-feedback"><%= errors.paymentMethod || 'Choose a payment method.' %></div></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h2 class="h6">Order summary</h2>
+      <% items.forEach(function (it) { %><div class="d-flex justify-content-between small py-1 border-bottom"><span><%= it.quantity %> &times; <%= it.title %></span><span><%= egp(it.lineTotal) %></span></div><% }) %>
+      <div class="d-flex justify-content-between mt-2"><span>Items</span><span><%= egp(subtotal) %></span></div>
+      <div class="d-flex justify-content-between"><span>Delivery (<%= sellers %> seller<%= sellers === 1 ? '' : 's' %>)</span><span><%= egp(deliveryTotal) %></span></div>
+      <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span><%= t('Total') %></span><span id="grandTotal"><%= egp(grandTotal) %></span></div>
+      <% if (sellers > 1) { %><div class="alert alert-info small mt-3 mb-0">Your cart has books from <%= sellers %> sellers, so <%= sellers %> separate orders will be created.</div><% } %>
+      <button class="btn btn-accent w-100 mt-3" type="submit" data-loading="Placing order...">Place order</button>
+      <a class="btn btn-link w-100" href="/cart">Back to cart</a>
+    </div>
+  </div>
+</div>
+</form>
+<%- include('../partials/footer') %>

@@ -1,0 +1,60 @@
+<%- include('partials/header') %>
+<div class="row g-4">
+  <aside class="col-lg-3">
+    <form class="panel" method="get" action="/books" aria-label="<%= t('Filters') %>">
+      <h2 class="h6 mb-3"><i class="bi bi-funnel me-1"></i><%= t('Filters') %></h2>
+      <label class="form-label small" for="q"><%= t('Search') %></label>
+      <input class="form-control mb-3" id="q" name="q" value="<%= f.q %>" maxlength="100" placeholder="Title, author, ISBN">
+      <label class="form-label small" for="category"><%= t('Categories') %></label>
+      <select class="form-select mb-3" id="category" name="category">
+        <option value="">All categories</option>
+        <% categories.forEach(function (c) { %><option value="<%= c.id %>" <%= String(f.category) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+      </select>
+      <label class="form-label small"><%= t('Price') %> (EGP)</label>
+      <div class="input-group mb-3">
+        <input class="form-control" type="number" min="0" step="1" name="minPrice" value="<%= f.minPrice %>" placeholder="Min" aria-label="Minimum price">
+        <input class="form-control" type="number" min="0" step="1" name="maxPrice" value="<%= f.maxPrice %>" placeholder="Max" aria-label="Maximum price">
+      </div>
+      <label class="form-label small" for="condition"><%= t('Condition') %></label>
+      <select class="form-select mb-3" id="condition" name="condition">
+        <option value="">Any condition</option>
+        <% conditions.forEach(function (c) { %><option <%= f.condition === c ? 'selected' : '' %>><%= c %></option><% }) %>
+      </select>
+      <label class="form-label small" for="language"><%= t('Language') %></label>
+      <select class="form-select mb-3" id="language" name="language">
+        <option value="">Any language</option>
+        <% languages.forEach(function (l) { %><option <%= f.language === l ? 'selected' : '' %>><%= l %></option><% }) %>
+      </select>
+      <label class="form-label small" for="sort"><%= t('Sort by') %></label>
+      <select class="form-select mb-3" id="sort" name="sort">
+        <option value="newest" <%= f.sort === 'newest' ? 'selected' : '' %>><%= t('Newest') %></option>
+        <option value="price_asc" <%= f.sort === 'price_asc' ? 'selected' : '' %>><%= t('Price: low to high') %></option>
+        <option value="price_desc" <%= f.sort === 'price_desc' ? 'selected' : '' %>><%= t('Price: high to low') %></option>
+      </select>
+      <div class="d-grid gap-2"><button class="btn btn-primary" type="submit"><%= t('Apply') %></button><a class="btn btn-outline-secondary" href="/books"><%= t('Reset') %></a></div>
+    </form>
+  </aside>
+  <section class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h4 mb-0"><%= t('Browse Books') %></h1>
+      <span class="text-muted small" id="resultCount"><%= total %> result<%= total === 1 ? '' : 's' %></span>
+    </div>
+    <% if (filterError) { %><div class="alert alert-warning"><%= filterError %></div><% } %>
+    <% if (listings.length) { %>
+      <div class="row row-cols-2 row-cols-md-3 g-3">
+        <% listings.forEach(function (listing) { %><%- include('partials/book-card', { listing }) %><% }) %>
+      </div>
+      <% if (pages > 1) {
+           var qs = function (p) { var o = Object.assign({}, f, { page: p }); return '/books?' + Object.keys(o).filter(function (k) { return o[k] !== '' && o[k] !== null; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }; %>
+        <nav class="mt-4" aria-label="Pagination"><ul class="pagination justify-content-center flex-wrap">
+          <li class="page-item <%= page <= 1 ? 'disabled' : '' %>"><a class="page-link" href="<%= qs(page - 1) %>">Previous</a></li>
+          <% for (var i = 1; i <= pages; i++) { %><li class="page-item <%= i === page ? 'active' : '' %>"><a class="page-link" href="<%= qs(i) %>"><%= i %></a></li><% } %>
+          <li class="page-item <%= page >= pages ? 'disabled' : '' %>"><a class="page-link" href="<%= qs(page + 1) %>">Next</a></li>
+        </ul></nav>
+      <% } %>
+    <% } else { %>
+      <div class="empty-state panel"><i class="bi bi-search"></i><h2 class="h5 mt-2"><%= t('No books match your search.') %></h2><p class="mb-3">Try different keywords or remove some filters.</p><a class="btn btn-outline-primary" href="/books"><%= t('Reset') %></a></div>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,5 @@
+<ul class="nav nav-pills mb-4 flex-wrap gap-1" aria-label="Administrator menu">
+  <% [['/admin','Dashboard','speedometer2'],['/admin/listings/pending','Pending approvals','hourglass-split'],['/admin/listings','Listings','journal-text'],['/admin/users','Users','people'],['/admin/categories','Categories','tags'],['/admin/emails','E-mail outbox','envelope']].forEach(function (i) { %>
+    <li class="nav-item"><a class="nav-link <%= active === i[0] ? 'active' : '' %>" href="<%= i[0] %>"><i class="bi bi-<%= i[2] %> me-1"></i><%= i[1] %></a></li>
+  <% }) %>
+</ul>

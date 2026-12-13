@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/"><%= t('Home') %></a></li><li class="breadcrumb-item"><a href="/books?category=<%= listing.category_id %>"><%= listing.category_name %></a></li><li class="breadcrumb-item active" aria-current="page"><%= listing.title %></li></ol></nav>
+<div class="row g-4">
+  <div class="col-md-4 col-lg-3"><div class="detail-cover"><%- include('partials/cover', { listing }) %></div></div>
+  <div class="col-md-8 col-lg-6">
+    <h1 class="h3"><%= listing.title %></h1>
+    <p class="text-muted mb-2">by <strong><%= listing.author %></strong></p>
+    <p><span class="badge cond-badge me-1"><%= listing.condition_grade %></span> <%- badge(listing.status) %></p>
+    <dl class="row small mb-3">
+      <dt class="col-4 col-sm-3">ISBN</dt><dd class="col-8 col-sm-9"><%= listing.isbn || '-' %></dd>
+      <dt class="col-4 col-sm-3">Publisher</dt><dd class="col-8 col-sm-9"><%= listing.publisher || '-' %></dd>
+      <dt class="col-4 col-sm-3">Edition</dt><dd class="col-8 col-sm-9"><%= listing.edition || '-' %></dd>
+      <dt class="col-4 col-sm-3"><%= t('Language') %></dt><dd class="col-8 col-sm-9"><%= listing.language %></dd>
+      <dt class="col-4 col-sm-3">Category</dt><dd class="col-8 col-sm-9"><%= listing.category_name %></dd>
+      <dt class="col-4 col-sm-3"><%= t('Seller') %></dt><dd class="col-8 col-sm-9"><i class="bi bi-person-check me-1"></i><%= listing.seller_name %></dd>
+    </dl>
+    <% if (listing.description) { %><h2 class="h6">Description</h2><p style="white-space: pre-line"><%= listing.description %></p><% } %>
+    <% if (listing.status === 'rejected' && listing.rejection_reason) { %><div class="alert alert-danger">Rejected: <%= listing.rejection_reason %></div><% } %>
+  </div>
+  <div class="col-lg-3">
+    <div class="panel">
+      <div class="price-lg mb-1"><%= egp(listing.price) %></div>
+      <p class="small mb-3 <%= listing.quantity > 0 ? 'text-success' : 'text-danger' %>"><i class="bi bi-box-seam me-1"></i><%= listing.quantity > 0 ? listing.quantity + ' in stock' : 'Out of stock' %></p>
+      <% if (listing.status !== 'active') { %>
+        <div class="alert alert-secondary small mb-0">This listing is not available for purchase.</div>
+      <% } else if (!currentUser) { %>
+        <a class="btn btn-primary w-100 mb-2" href="/login?next=<%= encodeURIComponent('/books/' + listing.id) %>">Log in to buy</a>
+        <div class="small text-muted text-center">Guests can browse but cannot buy.</div>
+      <% } else if (currentUser.role === 'admin') { %>
+        <div class="alert alert-secondary small mb-0">Administrators cannot buy.</div>
+      <% } else if (currentUser.id === listing.seller_id) { %>
+        <div class="alert alert-info small mb-2">This is your own listing; you cannot buy it.</div><a class="btn btn-outline-primary w-100" href="/seller/listings/<%= listing.id %>/edit">Edit listing</a>
+      <% } else { %>
+        <form action="/cart/add" method="post" class="needs-validation" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="listingId" value="<%= listing.id %>">
+          <label class="form-label small" for="qty"><%= t('Quantity') %></label>
+          <input class="form-control mb-3" id="qty" name="quantity" type="number" value="1" min="1" max="<%= listing.quantity %>" required>
+          <div class="invalid-feedback">Enter a quantity between 1 and <%= listing.quantity %>.</div>
+          <button class="btn btn-accent w-100" type="submit" data-loading="Adding..."><i class="bi bi-cart-plus me-1"></i><%= t('Add to cart') %></button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

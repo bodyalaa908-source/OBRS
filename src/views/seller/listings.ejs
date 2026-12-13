@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"><h1 class="h3 mb-0">My listings</h1><a href="/seller/listings/new" class="btn btn-accent"><i class="bi bi-plus-lg me-1"></i>New listing</a></div>
+<% if (!listings.length) { %>
+  <div class="empty-state panel"><i class="bi bi-journal-plus"></i><h2 class="h5 mt-2">You have no listings</h2><p>Publish your first used book. It will be visible after an administrator approves it.</p><a class="btn btn-primary" href="/seller/listings/new">Create listing</a></div>
+<% } else { %>
+<div class="panel p-0"><div class="table-responsive"><table class="table table-hover mb-0" id="myListings">
+  <thead><tr><th>Book</th><th>Price</th><th>Stock</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  <% listings.forEach(function (l) { %>
+    <tr><td><a class="fw-semibold text-decoration-none" href="/books/<%= l.id %>"><%= l.title %></a><div class="small text-muted"><%= l.author %> &middot; <%= l.category_name %></div>
+        <% if (l.status === 'rejected') { %><div class="small text-danger"><i class="bi bi-exclamation-circle"></i> <%= l.rejection_reason %></div><% } %></td>
+      <td class="text-nowrap"><%= egp(l.price) %></td><td><%= l.quantity %></td><td><%- badge(l.status) %></td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="/seller/listings/<%= l.id %>/edit">Edit</a>
+        <% if (['active', 'sold_out'].includes(l.status)) { %><form class="d-inline" method="post" action="/seller/listings/<%= l.id %>/unpublish" data-confirm="Unpublish this listing? Buyers will no longer see it."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-secondary" type="submit">Unpublish</button></form><% } %>
+        <% if (l.status === 'unpublished') { %><form class="d-inline" method="post" action="/seller/listings/<%= l.id %>/republish"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-success" type="submit">Republish</button></form><% } %>
+        <form class="d-inline" method="post" action="/seller/listings/<%= l.id %>/delete" data-confirm="Delete this listing permanently from your list?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form>
+      </td></tr>
+  <% }) %>
+  </tbody></table></div></div>
+<% } %>
+<%- include('../partials/footer') %>

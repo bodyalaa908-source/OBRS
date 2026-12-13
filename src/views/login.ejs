@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="auth-card panel">
+  <h1 class="h4 mb-3"><i class="bi bi-box-arrow-in-right me-2"></i><%= t('Log in') %></h1>
+  <% if (error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/login" class="needs-validation" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="next" value="<%= next %>">
+    <div class="mb-3"><label class="form-label" for="email"><%= t('E-mail') %></label><input class="form-control" type="email" id="email" name="email" value="<%= email %>" required autocomplete="username"><div class="invalid-feedback">Enter your e-mail address.</div></div>
+    <div class="mb-3"><label class="form-label" for="password"><%= t('Password') %></label><input class="form-control" type="password" id="password" name="password" required autocomplete="current-password"><div class="invalid-feedback">Enter your password.</div></div>
+    <button class="btn btn-primary w-100" type="submit" data-loading="Signing in..."><%= t('Log in') %></button>
+  </form>
+  <hr><p class="small mb-1">New here? <a href="/register"><%= t('Register') %></a></p>
+  <p class="small mb-0">Did not receive the verification e-mail? <a href="/resend-verification">Send it again</a></p>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<div class="gateway-box">
+  <div class="d-flex align-items-center mb-2"><i class="bi bi-shield-lock fs-3 text-primary me-2"></i><h1 class="h5 mb-0">Sandbox payment gateway</h1><span class="badge bg-secondary ms-auto">TEST MODE</span></div>
+  <p class="small text-muted">This page imitates the hosted page of a real payment provider. No card number is requested and nothing is charged. Choose the result to simulate.</p>
+  <div class="d-flex justify-content-between"><span>Reference</span><code><%= checkout.gateway_ref %></code></div>
+  <div class="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Amount</span><span><%= egp(checkout.total_amount) %></span></div>
+  <% if (pending) { %>
+    <form method="post" action="/sandbox-gateway/<%= checkout.gateway_ref %>" class="d-grid gap-2">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-success" type="submit" name="result" value="success" data-loading="Processing..."><i class="bi bi-check-circle me-1"></i>Simulate successful payment</button>
+      <button class="btn btn-outline-danger" type="submit" name="result" value="failure"><i class="bi bi-x-circle me-1"></i>Simulate failed payment</button>
+    </form>
+  <% } else { %><div class="alert alert-secondary mb-0">This payment was already processed.</div><a class="btn btn-primary mt-3" href="/payment/result/<%= checkout.id %>">View result</a><% } %>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="auth-card panel">
+  <h1 class="h4 mb-3">Resend verification e-mail</h1>
+  <% if (sent) { %>
+    <div class="alert alert-success">If a pending account exists for that address, a new verification link was sent.</div>
+    <% if (verifyUrl) { %><div class="alert alert-info small"><strong>Demo mode:</strong> <a href="<%= verifyUrl %>"><%= verifyUrl %></a></div><% } %>
+  <% } %>
+  <form method="post" action="/resend-verification" class="needs-validation" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="mb-3"><label class="form-label" for="email"><%= t('E-mail') %></label><input class="form-control" type="email" id="email" name="email" required><div class="invalid-feedback">Enter your e-mail address.</div></div>
+    <button class="btn btn-primary w-100" type="submit" data-loading="Sending...">Send link</button>
+  </form>
+</div>
+<%- include('partials/footer') %>
